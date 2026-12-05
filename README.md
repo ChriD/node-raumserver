@@ -33,5 +33,5 @@ Changelog can be found [here](https://github.com/ChriD/node-raumserver/releases)
 
 Requirements
 -------------
-Please use with node version 7.x or above  
-For Version lower than 7.6.0 the --harmony-async-await parameter has to be used
+Please use with node version 10 or above  
+Tested with node 10 and node 26
