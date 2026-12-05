@@ -107,6 +107,117 @@ function doAction(_action)
 }
 
 
+$( document ).ready(function() {
+    // the request preview of the Spotify section follows every change of its fields, the host and the confirm box
+    $(".spotify input, #ip, #confirm").on("input change", updateSpotifyPreview);
+    updateSpotifyPreview();
+
+    // help circles: a click (or Enter / Space) opens the tooltip, a click anywhere else or Escape closes it
+    $(".help").on("click", function(_event) {
+        // a click on the link in the tooltip has to open the link and must not toggle the tooltip
+        if($(_event.target).closest("a").length)
+            return;
+        // the help circle is inside a label, which would otherwise focus the input
+        _event.preventDefault();
+        _event.stopPropagation();
+        var wasOpen = $(this).hasClass("open");
+        $(".help").removeClass("open");
+        if(!wasOpen)
+            $(this).addClass("open");
+    });
+    $(".help").on("keydown", function(_event) {
+        if(_event.key === "Enter" || _event.key === " ")
+        {
+            _event.preventDefault();
+            $(this).trigger("click");
+        }
+    });
+    $(document).on("click", function(_event) {
+        if(!$(_event.target).closest(".help").length)
+            $(".help").removeClass("open");
+    });
+    $(document).on("keydown", function(_event) {
+        if(_event.key === "Escape")
+            $(".help").removeClass("open");
+    });
+});
+
+
+/**
+ * creates the 'loadSpotify' action from the values of the Spotify section. Empty optional fields are left out
+ */
+function createSpotifyAction()
+{
+    var action = "loadSpotify?id=" + encodeURIComponent($("#spotifyRoom").val().trim()) +
+                 "&value=" + encodeURIComponent($("#spotifyValue").val().trim());
+
+    var optional = { "trackUri" : "#spotifyTrackUri", "position" : "#spotifyPosition" };
+    for (var key in optional)
+    {
+        var value = $(optional[key]).val().trim();
+        if(value !== "")
+            action += "&" + key + "=" + encodeURIComponent(value);
+    }
+    return action;
+}
+
+
+/**
+ * shows the full url which 'Load Spotify' will call (doAction adds 'confirm=1' if the confirm box is checked)
+ */
+function updateSpotifyPreview()
+{
+    var url = $("#ip").val() + "/raumserver/controller/" + createSpotifyAction();
+    if($("#confirm").is(':checked'))
+        url += "&confirm=1";
+    $("#spotifyRequest").text(url);
+}
+
+
+/**
+ * calls 'loadSpotify' with the values of the Spotify section
+ */
+function loadSpotify()
+{
+    doAction(createSpotifyAction());
+}
+
+
+/**
+ * reads the renderer state of the room in the Spotify section and puts the Spotify track which is playing into the
+ * 'Start track' field (it is in the 'res' element of 'CurrentTrackMetaData')
+ */
+function useCurrentSpotifyTrack()
+{
+    setUrls();
+    $.ajax({
+                url: raumserverRequestData + "getRendererState?id=" + encodeURIComponent($("#spotifyRoom").val().trim()),
+                cache: false,
+                async: false,
+                success: function(res, status, xhr)
+                {
+                    var data = Array.isArray(res.data) ? res.data[0] : res.data;
+                    var metaData = (data && data.CurrentTrackMetaData) ? data.CurrentTrackMetaData : "";
+                    var match = metaData.match(/spotify:track:[A-Za-z0-9]+/);
+                    if(match)
+                    {
+                        $("#spotifyTrackUri").val(match[0]);
+                        updateSpotifyPreview();
+                        showJSONResult({ "startTrack" : match[0], "title" : (data.mediaItem ? data.mediaItem.title : null) });
+                    }
+                    else
+                    {
+                        showJSONResult({ "error" : "The room does not play a Spotify track", "response" : res });
+                    }
+                },
+                error: function(xhr, textStatus, errorThrown)
+                {
+                    showJSONResult({ "error" : errorThrown.message });
+                }
+            });
+}
+
+
 function showJSONResult(_result)
 {
     var node = new PrettyJSON.view.Node({

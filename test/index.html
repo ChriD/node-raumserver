@@ -119,6 +119,56 @@
         <button type="button" onclick="doAction('loadLineIn?id=' + $('#id9').val()   + '&value=' + ($('#value9').val()) )">Load LineIn</button>
         <button type="button" onclick="doAction('loadShuffle?id=' + $('#id9').val()   + '&value=' + ($('#value9').val()) )">Load Shuffle</button>
      </div>
+
+    <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
+
+    <div class="spotify">
+        <div class="spotifyTitle">Spotify (needs Spotify multiroom mode and the room in a zone)</div>
+        <div class="spotifyRow">
+            <label for="spotifyRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
+                Name or UDN of the room. The request plays on the whole zone of the room, so the room has to be part of a zone (see "Create Zone" above).
+                This field is separate from the other room fields, so the Spotify section can be used on its own.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Spotify#requirements" target="_blank">More in the wiki: Playing Spotify</a>
+            </span></span></label>
+            <input id="spotifyRoom" placeholder="e.g. Livingroom"></input>
+        </div>
+        <div class="spotifyRow">
+            <label for="spotifyValue">Album / playlist / track<span class="help" tabindex="0" role="button" aria-label="Help for album, playlist or track">?<span class="tooltip">
+                A Spotify uri (<code>spotify:album:&lt;id&gt;</code>, <code>spotify:playlist:&lt;id&gt;</code>, <code>spotify:track:&lt;id&gt;</code>, or <code>spotify:user:&lt;username&gt;:collection</code> for your Liked Songs)
+                or a Spotify link (<code>https://open.spotify.com/...</code>). The field is wide because shared links are long.
+                In the Spotify app choose Share &rarr; Copy link. The <code>?si=...</code> part of the link may stay.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Spotify#finding-the-spotify-uri" target="_blank">More in the wiki: Finding the Spotify uri</a>
+            </span></span></label>
+            <input id="spotifyValue" class="wide" placeholder="spotify:playlist:&lt;id&gt; or https://open.spotify.com/playlist/&lt;id&gt;?si=..."></input>
+        </div>
+        <div class="spotifyRow">
+            <label for="spotifyTrackUri">Start track (optional)<span class="help" tabindex="0" role="button" aria-label="Help for start track">?<span class="tooltip">
+                The track to start with, as a Spotify track uri or link. It should be a track of the album or playlist. Leave it empty to start with the first track.
+                "Use playing track" reads the renderer state of the room and takes the Spotify track which is playing.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Spotify#order-of-the-tracks" target="_blank">More in the wiki: Order of the tracks</a>
+            </span></span></label>
+            <input id="spotifyTrackUri" class="wide" placeholder="spotify:track:&lt;id&gt; or https://open.spotify.com/track/&lt;id&gt;"></input>
+            <button type="button" onclick="useCurrentSpotifyTrack()" title="Reads the renderer state of the room and takes the track which is playing">Use playing track</button>
+        </div>
+        <div class="spotifyRow">
+            <label for="spotifyPosition">Start position (optional)<span class="help" tabindex="0" role="button" aria-label="Help for start position">?<span class="tooltip">
+                Position in seconds within the first track, e.g. <code>60</code> to start one minute into the track. Only numbers from 0 are allowed. Leave it empty to start at the beginning.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Spotify" target="_blank">More in the wiki: Playing Spotify</a>
+            </span></span></label>
+            <input id="spotifyPosition" type="number" min="0" step="1" placeholder="seconds"></input>
+        </div>
+        <div class="spotifyRow">
+            <label></label>
+            <button type="button" onclick="loadSpotify()">Load Spotify</button>
+            <button type="button" onclick="doAction('setPlayMode?id=' + encodeURIComponent($('#spotifyRoom').val()) + '&mode=SHUFFLE')">Shuffle on</button>
+            <button type="button" onclick="doAction('setPlayMode?id=' + encodeURIComponent($('#spotifyRoom').val()) + '&mode=REPEAT_ALL')">Play in order (repeat all)</button>
+            <button type="button" onclick="doGetAction('getRendererState?id=' + encodeURIComponent($('#spotifyRoom').val()))">Get Renderer State</button>
+        </div>
+        <div class="spotifyRow previewRow">
+            <label>Request preview</label>
+            <span id="spotifyRequest" class="hint"></span>
+        </div>
+    </div>
     
     <div style="width: 100%; height: 3px; background-color: gray; margin-top:15px; margin-bottom:15px;"></div>
 
