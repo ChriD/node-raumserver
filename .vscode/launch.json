@@ -1,28 +1,39 @@
 {
-    // Use IntelliSense to learn about possible Node.js debug attributes.
-    // Hover to view descriptions of existing attributes.
+    // Debug configurations for node-raumserver.
+    // We support Node >= 10 (see #107), so test changes on the oldest and on the current Node version.
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-
         {
+            // uses the Node version which is installed on the system (on the PATH)
             "type": "node",
             "request": "launch",
-            "name": "Programm starten",
-            "program": "${workspaceRoot}\\raumserver.js"
+            "name": "Raumserver (system Node)",
+            "program": "${workspaceFolder}/raumserver.js",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "skipFiles": ["<node_internals>/**"]
         },
         {
+            // needs the environment variable NODE10_HOME, pointing to the folder which contains node.exe of Node 10
+            // e.g. NODE10_HOME=C:\tools\node-v10.24.1-win-x64
             "type": "node",
             "request": "launch",
-            "name": "Debug on mac",
-            "program": "${workspaceRoot}/raumserver.js"
+            "name": "Raumserver (Node 10)",
+            "runtimeExecutable": "${env:NODE10_HOME}/node",
+            "program": "${workspaceFolder}/raumserver.js",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "skipFiles": ["<node_internals>/**"]
         },
         {
+            // attach to a server started with: node --inspect raumserver.js
             "type": "node",
             "request": "attach",
-            "name": "An den Prozess anfügen",
+            "name": "Attach to running Raumserver",
             "address": "localhost",
-            "port": 5858
+            "port": 9229,
+            "skipFiles": ["<node_internals>/**"]
         }
     ]
 }
