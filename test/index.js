@@ -7,9 +7,43 @@ var raumserverRequestController = "";
 
 
 $( document ).ready(function() {
-    $("#ip").val(raumserverHost);
-    setUrls();      
+    // the host is kept in the local storage of the browser, so a changed host survives a page reload.
+    // Without a stored host the default above is used
+    $("#ip").val(loadStoredHost() || raumserverHost);
+    $("#ip").on("input change", function() {
+        storeHost($("#ip").val().trim());
+    });
+    setUrls();
 });
+
+
+function loadStoredHost()
+{
+    try
+    {
+        return window.localStorage.getItem("raumserverHost");
+    }
+    catch(_exception)
+    {
+        // some browsers do not allow the local storage for pages opened from a file
+        return null;
+    }
+}
+
+
+function storeHost(_host)
+{
+    try
+    {
+        if(_host)
+            window.localStorage.setItem("raumserverHost", _host);
+        else
+            window.localStorage.removeItem("raumserverHost");
+    }
+    catch(_exception)
+    {
+    }
+}
 
 
 function setUrls()
