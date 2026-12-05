@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      npm-dependencies:
+        patterns: ["*"]
+    ignore:
+      # config 4+ requires Node >= 20, we support Node >= 10 (see #107)
+      - dependency-name: "config"
+        update-types: ["version-update:semver-major"]
