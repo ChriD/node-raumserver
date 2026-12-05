@@ -144,6 +144,76 @@ $( document ).ready(function() {
 
 
 /**
+ * the bar between the requests and the response column can be dragged (or moved with the arrow keys) to change the
+ * width of the response column. The width is stored in percent of the page in the local storage of the browser.
+ * A double-click resets it to the default
+ */
+var RESULTS_WIDTH_DEFAULT = 40;
+var RESULTS_WIDTH_MIN = 15;
+var RESULTS_WIDTH_MAX = 80;
+
+$( document ).ready(function() {
+    var layout = $(".layout");
+    var splitter = $(".splitter");
+    var results = $(".results");
+
+    function setResultsWidth(_percent, _store)
+    {
+        var percent = Math.min(RESULTS_WIDTH_MAX, Math.max(RESULTS_WIDTH_MIN, _percent));
+        results.css("flex-basis", percent.toFixed(1) + "%");
+        if(_store)
+        {
+            try { window.localStorage.setItem("resultsWidth", percent.toFixed(1)); } catch(_exception) {}
+        }
+        return percent;
+    }
+
+    function getResultsWidth()
+    {
+        return results.outerWidth() / layout.width() * 100;
+    }
+
+    var storedWidth = null;
+    try { storedWidth = parseFloat(window.localStorage.getItem("resultsWidth")); } catch(_exception) {}
+    setResultsWidth(isNaN(storedWidth) || storedWidth === null ? RESULTS_WIDTH_DEFAULT : storedWidth, false);
+
+    // jQuery does not copy all properties of pointer events, so the original event is used
+    splitter.on("pointerdown", function(_event) {
+        if(_event.originalEvent.button !== 0)
+            return;
+        _event.preventDefault();
+        this.setPointerCapture(_event.originalEvent.pointerId);
+        splitter.addClass("dragging");
+        layout.addClass("dragging");
+    });
+    splitter.on("pointermove", function(_event) {
+        if(!splitter.hasClass("dragging"))
+            return;
+        // the response column reaches from the mouse to the right edge of the layout
+        var layoutRight = layout.offset().left + layout.width();
+        setResultsWidth((layoutRight - _event.originalEvent.clientX - splitter.outerWidth() / 2) / layout.width() * 100, false);
+    });
+    splitter.on("pointerup pointercancel", function(_event) {
+        if(!splitter.hasClass("dragging"))
+            return;
+        splitter.removeClass("dragging");
+        layout.removeClass("dragging");
+        setResultsWidth(getResultsWidth(), true);
+    });
+    splitter.on("dblclick", function() {
+        setResultsWidth(RESULTS_WIDTH_DEFAULT, true);
+    });
+    splitter.on("keydown", function(_event) {
+        if(_event.key === "ArrowLeft" || _event.key === "ArrowRight")
+        {
+            _event.preventDefault();
+            setResultsWidth(getResultsWidth() + (_event.key === "ArrowLeft" ? 2 : -2), true);
+        }
+    });
+});
+
+
+/**
  * creates the 'loadSpotify' action from the values of the Spotify section. Empty optional fields are left out
  */
 function createSpotifyAction()

@@ -95,3 +95,86 @@ input {
     display: block;
     margin-top: 0.5em;
 }
+
+/* two columns: the requests on the left, the response on the right */
+.layout {
+    display: flex;
+    align-items: flex-start;
+}
+
+.layout .controls {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 10px;
+}
+
+/* the bar between the columns. The width of the response column is set by index.js (flex-basis) */
+.layout .splitter {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    position: sticky;
+    top: 0;
+    width: 8px;
+    height: 100vh;
+    box-sizing: border-box;
+    border-left: 3px solid gray;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.layout .splitter:hover,
+.layout .splitter:focus,
+.layout .splitter.dragging {
+    border-left-color: #555;
+    background-color: #ddd;
+    outline: none;
+}
+
+/* no text selection while dragging */
+.layout.dragging {
+    user-select: none;
+    cursor: col-resize;
+}
+
+/* the response stays visible while scrolling through the requests */
+.layout .results {
+    flex: 0 0 40%;
+    min-width: 0;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 15px 0 15px 10px;
+}
+
+.layout .resultsTitle {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* on narrow screens the response is shown below the requests again */
+@media (max-width: 1100px) {
+    .layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .layout .splitter {
+        display: none;
+    }
+
+    .layout .controls {
+        padding-right: 0;
+    }
+
+    /* !important: the width set by dragging is meant for the two columns only */
+    .layout .results {
+        flex-basis: auto !important;
+        position: static;
+        max-height: none;
+        padding: 15px 0 0 0;
+        border-left: none;
+        border-top: 3px solid gray;
+    }
+}
