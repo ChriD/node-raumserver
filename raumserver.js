@@ -6,6 +6,7 @@ var raumserver = new Raumserver();
 
 setConfiguration("raumserver", "port");
 setConfiguration("raumserver", "loglevel");
+setConfiguration("raumserver", "logpath");
 setConfiguration("raumserver", "logkeepdays");
 setConfiguration("raumfeld", "raumfeldHost");
 setConfiguration("raumfeld", "raumfeldHostRequestPort");
