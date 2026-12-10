@@ -128,9 +128,53 @@
 
     <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
 
-    <div class="spotify">
-        <div class="spotifyTitle">Spotify (needs Spotify multiroom mode and the room in a zone)</div>
-        <div class="spotifyRow">
+    <div class="section equalizer">
+        <div class="sectionTitle">Equalizer (acts on one room, not on the zone)</div>
+        <div class="sectionRow">
+            <label for="eqRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
+                Name or UDN of the room. The equalizer belongs to the speaker of the room, so these requests never act on a whole zone.
+                This field is separate from the other room fields, so the equalizer section can be used on its own.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Requests#equalizer" target="_blank">More in the wiki: Equalizer</a>
+            </span></span></label>
+            <input id="eqRoom" placeholder="e.g. Livingroom"></input>
+        </div>
+        <div class="sectionRow">
+            <label for="eqHigh">Treble<span class="help" tabindex="0" role="button" aria-label="Help for the equalizer values">?<span class="tooltip">
+                The sliders send steps from <code>-10</code> to <code>10</code> (options <code>high</code>, <code>mid</code>, <code>low</code>), <code>0</code> is neutral.
+                These are the steps of the Raumfeld app, in the same order. Next to the slider are the step,
+                the dB value (probably 0.6 dB per step) and the raw value of the speaker (<code>-1536</code> to <code>1536</code>, the options <code>highDB</code>, <code>midDB</code>, <code>lowDB</code>).
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Requests#equalizer" target="_blank">More in the wiki: Equalizer</a>
+            </span></span></label>
+            <input id="eqHigh" class="eqSlider" type="range" min="-10" max="10" step="1" value="0"></input>
+            <span class="eqValue" id="eqHighValue"></span>
+        </div>
+        <div class="sectionRow">
+            <label for="eqMid">Mid</label>
+            <input id="eqMid" class="eqSlider" type="range" min="-10" max="10" step="1" value="0"></input>
+            <span class="eqValue" id="eqMidValue"></span>
+        </div>
+        <div class="sectionRow">
+            <label for="eqLow">Bass</label>
+            <input id="eqLow" class="eqSlider" type="range" min="-10" max="10" step="1" value="0"></input>
+            <span class="eqValue" id="eqLowValue"></span>
+        </div>
+        <div class="sectionRow">
+            <label></label>
+            <button type="button" onclick="readEqualizer()" title="Reads the equalizer of the room and moves the sliders to its values">Read</button>
+            <button type="button" onclick="setEqualizer()" title="Sends the values of the sliders and reads them back a moment later">Set</button>
+            <button type="button" onclick="setEqualizerFlat()" title="Moves all sliders to 0 and sends them">Flat (0/0/0)</button>
+        </div>
+        <div class="sectionRow previewRow">
+            <label>Request preview</label>
+            <span id="eqRequest" class="hint"></span>
+        </div>
+    </div>
+
+    <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
+
+    <div class="section spotify">
+        <div class="sectionTitle">Spotify (needs Spotify multiroom mode and the room in a zone)</div>
+        <div class="sectionRow">
             <label for="spotifyRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
                 Name or UDN of the room. The request plays on the whole zone of the room, so the room has to be part of a zone (see "Create Zone" above).
                 This field is separate from the other room fields, so the Spotify section can be used on its own.
@@ -138,7 +182,7 @@
             </span></span></label>
             <input id="spotifyRoom" placeholder="e.g. Livingroom"></input>
         </div>
-        <div class="spotifyRow">
+        <div class="sectionRow">
             <label for="spotifyValue">Album / playlist / track<span class="help" tabindex="0" role="button" aria-label="Help for album, playlist or track">?<span class="tooltip">
                 A Spotify uri (<code>spotify:album:&lt;id&gt;</code>, <code>spotify:playlist:&lt;id&gt;</code>, <code>spotify:track:&lt;id&gt;</code>, or <code>spotify:user:&lt;username&gt;:collection</code> for your Liked Songs)
                 or a Spotify link (<code>https://open.spotify.com/...</code>). The field is wide because shared links are long.
@@ -147,7 +191,7 @@
             </span></span></label>
             <input id="spotifyValue" class="wide" placeholder="spotify:playlist:&lt;id&gt; or https://open.spotify.com/playlist/&lt;id&gt;?si=..."></input>
         </div>
-        <div class="spotifyRow">
+        <div class="sectionRow">
             <label for="spotifyTrackUri">Start track (optional)<span class="help" tabindex="0" role="button" aria-label="Help for start track">?<span class="tooltip">
                 The track to start with, as a Spotify track uri or link. It should be a track of the album or playlist. Leave it empty to start with the first track.
                 "Use playing track" reads the renderer state of the room and takes the Spotify track which is playing.
@@ -156,21 +200,21 @@
             <input id="spotifyTrackUri" class="wide" placeholder="spotify:track:&lt;id&gt; or https://open.spotify.com/track/&lt;id&gt;"></input>
             <button type="button" onclick="useCurrentSpotifyTrack()" title="Reads the renderer state of the room and takes the track which is playing">Use playing track</button>
         </div>
-        <div class="spotifyRow">
+        <div class="sectionRow">
             <label for="spotifyPosition">Start position (optional)<span class="help" tabindex="0" role="button" aria-label="Help for start position">?<span class="tooltip">
                 Position in seconds within the first track, e.g. <code>60</code> to start one minute into the track. Only numbers from 0 are allowed. Leave it empty to start at the beginning.
                 <a href="https://github.com/ChriD/node-raumserver/wiki/Spotify" target="_blank">More in the wiki: Playing Spotify</a>
             </span></span></label>
             <input id="spotifyPosition" type="number" min="0" step="1" placeholder="seconds"></input>
         </div>
-        <div class="spotifyRow">
+        <div class="sectionRow">
             <label></label>
             <button type="button" onclick="loadSpotify()">Load Spotify</button>
             <button type="button" onclick="doAction('setPlayMode?id=' + encodeURIComponent($('#spotifyRoom').val()) + '&mode=SHUFFLE')">Shuffle on</button>
             <button type="button" onclick="doAction('setPlayMode?id=' + encodeURIComponent($('#spotifyRoom').val()) + '&mode=REPEAT_ALL')">Play in order (repeat all)</button>
             <button type="button" onclick="doGetAction('getRendererState?id=' + encodeURIComponent($('#spotifyRoom').val()))">Get Renderer State</button>
         </div>
-        <div class="spotifyRow previewRow">
+        <div class="sectionRow previewRow">
             <label>Request preview</label>
             <span id="spotifyRequest" class="hint"></span>
         </div>

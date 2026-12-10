@@ -89,21 +89,25 @@ function doAction(_action)
             _action += "?confirm=1"
     }
 
+    var result = null;
     showJSONResult({ "val" : "Waiting for response..."});
     setUrls();
     $.ajax({
                 url: raumserverRequestController + _action,
                 cache: false,
                 async: false,
-                success: function(res, status, xhr) 
+                success: function(res, status, xhr)
                 {
+                    result = res;
                     showJSONResult( res );
                 },
                 error: function(xhr, textStatus, errorThrown)
                 {
                     showJSONResult({ "error" : errorThrown.message });
                 }
-            });    
+            });
+    // the request is synchronous, so the response is known here (null if the request failed)
+    return result;
 }
 
 
@@ -111,6 +115,10 @@ $( document ).ready(function() {
     // the request preview of the Spotify section follows every change of its fields, the host and the confirm box
     $(".spotify input, #ip, #confirm").on("input change", updateSpotifyPreview);
     updateSpotifyPreview();
+
+    // the same for the equalizer section, here the values next to the sliders follow too
+    $(".equalizer input, #ip, #confirm").on("input change", updateEqualizerPreview);
+    updateEqualizerPreview();
 
     // help circles: a click (or Enter / Space) opens the tooltip, a click anywhere else or Escape closes it
     $(".help").on("click", function(_event) {
@@ -285,6 +293,101 @@ function useCurrentSpotifyTrack()
                     showJSONResult({ "error" : errorThrown.message });
                 }
             });
+}
+
+
+/**
+ * the equalizer requests use steps from -10 to 10 (as in the Raumfeld app). A step is 153.6 in the raw values of the
+ * speaker (-1536 to 1536), probably 0.6 dB. The sliders are in the same order as in the Raumfeld app
+ */
+var EQ_STEP_VALUE = 153.6;
+var EQ_STEP_DB = 0.6;
+var EQ_SLIDERS = { "high" : "#eqHigh", "mid" : "#eqMid", "low" : "#eqLow" };
+
+
+/**
+ * creates the 'setEqualizer' action from the sliders of the equalizer section (always with all three values)
+ */
+function createEqualizerAction()
+{
+    var action = "setEqualizer?id=" + encodeURIComponent($("#eqRoom").val().trim());
+    for (var key in EQ_SLIDERS)
+        action += "&" + key + "=" + parseInt($(EQ_SLIDERS[key]).val());
+    return action;
+}
+
+
+/**
+ * shows the step, the dB value and the raw value next to each slider and the full url which 'Set' will call
+ */
+function updateEqualizerPreview()
+{
+    for (var key in EQ_SLIDERS)
+    {
+        var step = parseInt($(EQ_SLIDERS[key]).val());
+        var sign = step > 0 ? "+" : "";
+        var db = (step * EQ_STEP_DB).toFixed(1);
+        $(EQ_SLIDERS[key] + "Value").text(sign + step + " (" + sign + db + " dB, raw " + Math.round(step * EQ_STEP_VALUE) + ")");
+    }
+
+    var url = $("#ip").val() + "/raumserver/controller/" + createEqualizerAction();
+    if($("#confirm").is(':checked'))
+        url += "&confirm=1";
+    $("#eqRequest").text(url);
+}
+
+
+/**
+ * reads the equalizer of the room in the equalizer section and moves the sliders to its values
+ */
+function readEqualizer()
+{
+    showJSONResult({ "val" : "Waiting for response..."});
+    setUrls();
+    $.ajax({
+                url: raumserverRequestData + "getEqualizer?id=" + encodeURIComponent($("#eqRoom").val().trim()),
+                cache: false,
+                async: false,
+                success: function(res, status, xhr)
+                {
+                    if(res && !res.error && res.data)
+                    {
+                        for (var key in EQ_SLIDERS)
+                            $(EQ_SLIDERS[key]).val(res.data[key]);
+                        updateEqualizerPreview();
+                    }
+                    showJSONResult(res);
+                },
+                error: function(xhr, textStatus, errorThrown)
+                {
+                    showJSONResult({ "error" : errorThrown.message });
+                }
+            });
+}
+
+
+/**
+ * sends the values of the sliders. The speaker returns the new values only after a short moment, so they are read
+ * back a little later. That way the sliders and the response show what the speaker really uses. If the request
+ * failed, its error stays in the response
+ */
+function setEqualizer()
+{
+    var res = doAction(createEqualizerAction());
+    if(res && !res.error)
+        setTimeout(readEqualizer, 700);
+}
+
+
+/**
+ * moves all sliders to 0 (neutral) and sends them
+ */
+function setEqualizerFlat()
+{
+    for (var key in EQ_SLIDERS)
+        $(EQ_SLIDERS[key]).val(0);
+    updateEqualizerPreview();
+    setEqualizer();
 }
 
 

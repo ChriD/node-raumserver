@@ -9,27 +9,27 @@ input {
     padding: 3px;
 }
 
-.spotify .spotifyTitle {
+.section .sectionTitle {
     font-weight: bold;
     margin-bottom: 8px;
 }
 
-.spotify .spotifyRow {
+.section .sectionRow {
     margin-top: 5px;
 }
 
-.spotify label {
+.section label {
     display: inline-block;
     width: 14em;
 }
 
-.spotify input.wide {
+.section input.wide {
     width: 40em;
     max-width: calc(100% - 25rem);
     min-width: 15em;
 }
 
-.spotify .hint {
+.section .hint {
     display: inline-block;
     max-width: calc(100% - 15rem);
     word-break: break-all;
@@ -37,12 +37,28 @@ input {
     font-size: 90%;
 }
 
-.spotify .previewRow label {
+.section input[type="range"] {
+    width: 20em;
+    max-width: calc(100% - 25rem);
+    min-width: 10em;
+    border: none;
+    padding: 0;
+    vertical-align: middle;
+}
+
+.section .eqValue {
+    display: inline-block;
+    min-width: 14em;
+    margin-left: 0.5em;
+    font-variant-numeric: tabular-nums;
+}
+
+.section .previewRow label {
     vertical-align: top;
 }
 
 /* help circle with a tooltip which opens on click */
-.spotify .help {
+.section .help {
     position: relative;
     display: inline-block;
     width: 1.3em;
@@ -60,14 +76,14 @@ input {
     user-select: none;
 }
 
-.spotify .help:hover,
-.spotify .help:focus,
-.spotify .help.open {
+.section .help:hover,
+.section .help:focus,
+.section .help.open {
     background-color: #555;
     outline: none;
 }
 
-.spotify .help .tooltip {
+.section .help .tooltip {
     display: none;
     position: absolute;
     z-index: 10;
@@ -87,11 +103,11 @@ input {
     user-select: text;
 }
 
-.spotify .help.open .tooltip {
+.section .help.open .tooltip {
     display: block;
 }
 
-.spotify .help .tooltip a {
+.section .help .tooltip a {
     display: block;
     margin-top: 0.5em;
 }
