@@ -61,22 +61,26 @@ function encodeString(_string)
 
 
 function doGetAction(_action)
-{    
+{
+    var result = null;
     showJSONResult({ "val" : "Waiting for response..."});
     setUrls();
     $.ajax({
                 url: raumserverRequestData + _action,
                 cache: false,
                 async: false,
-                success: function(res, status, xhr) 
+                success: function(res, status, xhr)
                 {
+                    result = res;
                     showJSONResult( res );
                 },
                 error: function(xhr, textStatus, errorThrown)
                 {
                     showJSONResult({ "error" : errorThrown.message });
                 }
-            });    
+            });
+    // the request is synchronous, so the response is known here (null if the request failed)
+    return result;
 }
 
 function doAction(_action)
@@ -116,9 +120,38 @@ $( document ).ready(function() {
     $(".spotify input, #ip, #confirm").on("input change", updateSpotifyPreview);
     updateSpotifyPreview();
 
-    // the same for the equalizer section, here the values next to the sliders follow too
+    // the same for the equalizer and the balance section, here the values next to the sliders follow too
     $(".equalizer input, #ip, #confirm").on("input change", updateEqualizerPreview);
+    $(".balance input, #ip, #confirm").on("input change", updateBalancePreview);
     updateEqualizerPreview();
+    updateBalancePreview();
+
+    // the sections (details elements) are collapsed by default. Whether a section is open is kept in the local
+    // storage of the browser, so an opened section stays open over a page reload
+    $("details.section").each(function() {
+        var details = this;
+        var key = "sectionOpen." + details.id;
+        try
+        {
+            details.open = window.localStorage.getItem(key) === "1";
+        }
+        catch(_exception)
+        {
+            // some browsers do not allow the local storage for pages opened from a file
+        }
+        $(details).on("toggle", function() {
+            try
+            {
+                if(details.open)
+                    window.localStorage.setItem(key, "1");
+                else
+                    window.localStorage.removeItem(key);
+            }
+            catch(_exception)
+            {
+            }
+        });
+    });
 
     // help circles: a click (or Enter / Space) opens the tooltip, a click anywhere else or Escape closes it
     $(".help").on("click", function(_event) {
@@ -338,37 +371,53 @@ function updateEqualizerPreview()
 
 
 /**
- * reads the equalizer of the room in the equalizer section and moves the sliders to its values
+ * the balance requests use a percentage from -100 to 100, the speaker uses raw values from -3072 to 3072
  */
-function readEqualizer()
+var BALANCE_MAX_RAW = 3072;
+
+
+/**
+ * creates the 'setBalance' action from the slider of the balance section
+ */
+function createBalanceAction()
 {
-    showJSONResult({ "val" : "Waiting for response..."});
-    setUrls();
-    $.ajax({
-                url: raumserverRequestData + "getEqualizer?id=" + encodeURIComponent($("#eqRoom").val().trim()),
-                cache: false,
-                async: false,
-                success: function(res, status, xhr)
-                {
-                    if(res && !res.error && res.data)
-                    {
-                        for (var key in EQ_SLIDERS)
-                            $(EQ_SLIDERS[key]).val(res.data[key]);
-                        updateEqualizerPreview();
-                    }
-                    showJSONResult(res);
-                },
-                error: function(xhr, textStatus, errorThrown)
-                {
-                    showJSONResult({ "error" : errorThrown.message });
-                }
-            });
+    return "setBalance?id=" + encodeURIComponent($("#balanceRoom").val().trim()) + "&value=" + parseInt($("#balance").val());
 }
 
 
 /**
- * sends the values of the sliders. The speaker returns the new values only after a short moment, so they are read
- * back a little later. That way the sliders and the response show what the speaker really uses. If the request
+ * shows the percentage and the raw value next to the balance slider and the full url which 'Set' will call
+ */
+function updateBalancePreview()
+{
+    var percent = parseInt($("#balance").val());
+    $("#balanceValue").text((percent > 0 ? "+" : "") + percent + " % (raw " + Math.round(percent * BALANCE_MAX_RAW / 100) + ")");
+
+    var url = $("#ip").val() + "/raumserver/controller/" + createBalanceAction();
+    if($("#confirm").is(':checked'))
+        url += "&confirm=1";
+    $("#balanceRequest").text(url);
+}
+
+
+/**
+ * reads the equalizer of the room in the equalizer section and moves the sliders to its values
+ */
+function readEqualizer()
+{
+    var res = doGetAction("getEqualizer?id=" + encodeURIComponent($("#eqRoom").val().trim()));
+    if(res && !res.error && res.data)
+    {
+        for (var key in EQ_SLIDERS)
+            $(EQ_SLIDERS[key]).val(res.data[key]);
+        updateEqualizerPreview();
+    }
+}
+
+
+/**
+ * sends the values of the equalizer sliders. The speaker returns the new values only after a short moment, so they are
+ * read back a little later. That way the sliders and the response show what the speaker really uses. If the request
  * failed, its error stays in the response
  */
 function setEqualizer()
@@ -380,7 +429,7 @@ function setEqualizer()
 
 
 /**
- * moves all sliders to 0 (neutral) and sends them
+ * moves all equalizer sliders to 0 (neutral) and sends them
  */
 function setEqualizerFlat()
 {
@@ -388,6 +437,42 @@ function setEqualizerFlat()
         $(EQ_SLIDERS[key]).val(0);
     updateEqualizerPreview();
     setEqualizer();
+}
+
+
+/**
+ * reads the balance of the room in the balance section and moves the slider to its value
+ */
+function readBalance()
+{
+    var res = doGetAction("getBalance?id=" + encodeURIComponent($("#balanceRoom").val().trim()));
+    if(res && !res.error && res.data)
+    {
+        $("#balance").val(res.data.value);
+        updateBalancePreview();
+    }
+}
+
+
+/**
+ * sends the value of the balance slider and reads it back a little later (the same as setEqualizer)
+ */
+function setBalance()
+{
+    var res = doAction(createBalanceAction());
+    if(res && !res.error)
+        setTimeout(readBalance, 700);
+}
+
+
+/**
+ * moves the balance slider to 0 (center) and sends it
+ */
+function setBalanceCenter()
+{
+    $("#balance").val(0);
+    updateBalancePreview();
+    setBalance();
 }
 
 

@@ -46,6 +46,17 @@ input {
     vertical-align: middle;
 }
 
+/* collapsible sections: a click on the title opens or closes them */
+details.section > summary.sectionTitle {
+    cursor: pointer;
+    margin-bottom: 0;
+    user-select: none;
+}
+
+details.section[open] > summary.sectionTitle {
+    margin-bottom: 8px;
+}
+
 .section .eqValue {
     display: inline-block;
     min-width: 14em;

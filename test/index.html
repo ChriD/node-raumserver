@@ -128,8 +128,9 @@
 
     <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
 
-    <div class="section equalizer">
-        <div class="sectionTitle">Equalizer (acts on one room, not on the zone)</div>
+    <!-- the sections are collapsed by default, index.js keeps an opened section open over a page reload -->
+    <details class="section equalizer" id="sectionEqualizer">
+        <summary class="sectionTitle">Equalizer (acts on one room, not on the zone)</summary>
         <div class="sectionRow">
             <label for="eqRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
                 Name or UDN of the room. The equalizer belongs to the speaker of the room, so these requests never act on a whole zone.
@@ -168,12 +169,46 @@
             <label>Request preview</label>
             <span id="eqRequest" class="hint"></span>
         </div>
-    </div>
+    </details>
 
     <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
 
-    <div class="section spotify">
-        <div class="sectionTitle">Spotify (needs Spotify multiroom mode and the room in a zone)</div>
+    <details class="section balance" id="sectionBalance">
+        <summary class="sectionTitle">Balance (acts on one room, not on the zone)</summary>
+        <div class="sectionRow">
+            <label for="balanceRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
+                Name or UDN of the room. The balance belongs to the speaker of the room, so these requests never act on a whole zone.
+                This field is separate from the other room fields, so the balance section can be used on its own.
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Requests#balance" target="_blank">More in the wiki: Balance</a>
+            </span></span></label>
+            <input id="balanceRoom" placeholder="e.g. Livingroom"></input>
+        </div>
+        <div class="sectionRow">
+            <label for="balance">Balance<span class="help" tabindex="0" role="button" aria-label="Help for the balance">?<span class="tooltip">
+                The slider sends a percentage from <code>-100</code> (fully left) to <code>100</code> (fully right), option <code>value</code>, <code>0</code> is the center.
+                The server converts it to the raw value of the speaker (<code>-3072</code> to <code>3072</code>, option <code>raw</code>).
+                How fine the balance is depends on the model: some speakers only have 12 steps on each side, so the slider may jump back to the nearest step after "Set".
+                <a href="https://github.com/ChriD/node-raumserver/wiki/Requests#balance" target="_blank">More in the wiki: Balance</a>
+            </span></span></label>
+            <input id="balance" type="range" min="-100" max="100" step="1" value="0"></input>
+            <span class="eqValue" id="balanceValue"></span>
+        </div>
+        <div class="sectionRow">
+            <label></label>
+            <button type="button" onclick="readBalance()" title="Reads the balance of the room and moves the slider to its value">Read</button>
+            <button type="button" onclick="setBalance()" title="Sends the value of the slider and reads it back a moment later">Set</button>
+            <button type="button" onclick="setBalanceCenter()" title="Moves the slider to 0 and sends it">Center</button>
+        </div>
+        <div class="sectionRow previewRow">
+            <label>Request preview</label>
+            <span id="balanceRequest" class="hint"></span>
+        </div>
+    </details>
+
+    <div style="width: 100%; height: 1px; background-color: gray; margin-top:15px;  margin-bottom:15px;"></div>
+
+    <details class="section spotify" id="sectionSpotify">
+        <summary class="sectionTitle">Spotify (needs Spotify multiroom mode and the room in a zone)</summary>
         <div class="sectionRow">
             <label for="spotifyRoom">Room Id<span class="help" tabindex="0" role="button" aria-label="Help for Room Id">?<span class="tooltip">
                 Name or UDN of the room. The request plays on the whole zone of the room, so the room has to be part of a zone (see "Create Zone" above).
@@ -218,7 +253,7 @@
             <label>Request preview</label>
             <span id="spotifyRequest" class="hint"></span>
         </div>
-    </div>
+    </details>
     
   </div>
 
